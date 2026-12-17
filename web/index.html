@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<link rel="manifest" href="/app.webmanifest">
+<link rel="icon" href="/icon.svg">
+<link rel="apple-touch-icon" href="/small.png">
+<link rel="stylesheet" href="/style.css">
+<title>Codex Mobile</title>
+</head>
+<body>
+<header>
+<button data-icon="panel" id="menu" aria-label="Меню"></button>
+<button id="title"></button>
+<button data-icon="terminal" id="terminal" aria-label="Терминал"></button>
+<button data-icon="diff" id="changes" aria-label="Git и изменения"></button>
+<button data-icon="files" id="files" aria-label="Файлы"></button>
+</header>
+<main>
+<section id="home">
+<div class="hero"><img src="/icon.svg" width="54" height="54" alt="">
+<h1>Что будем создавать?</h1>
+<button id="project"></button></div>
+<div id="starters"></div>
+</section>
+<section id="timeline"></section>
+</main>
+<footer>
+<div id="composer">
+<textarea id="prompt" rows="2" placeholder="Дайте Codex задачу…" aria-label="Задача"></textarea>
+<nav>
+<button id="plus" data-icon="plus" aria-label="Добавить контекст"></button>
+<button id="mode"></button>
+<button id="model"></button>
+<button id="send" aria-label="Отправить"></button>
+</nav>
+</div>
+<nav id="status"><button id="host"></button><button id="branch"></button></nav>
+</footer>
+<dialog id="drawer"></dialog>
+<dialog id="sheet"></dialog>
+<div id="toast" role="status" hidden></div>
+<script type="module" src="/app.js"></script>
+</body></html>
