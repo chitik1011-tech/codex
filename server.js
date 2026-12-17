@@ -28,7 +28,7 @@ async function relay({url,headers,body},res,signal) {
 http.createServer(async(req,res)=>{
   const controller=new AbortController()
   res.on('close',()=>controller.abort())
-  res.setHeader('Content-Security-Policy',"default-src 'self'; frame-ancestors 'none'; base-uri 'none'; object-src 'none'; form-action 'none'")
+  res.setHeader('Content-Security-Policy',"default-src 'self'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; object-src 'none'; form-action 'none'")
   res.setHeader('X-Content-Type-Options','nosniff')
   res.setHeader('Cache-Control','no-store')
   res.setHeader('Referrer-Policy','no-referrer')

@@ -1,10 +1,13 @@
+import {manager,enabled} from './plugins.js'
+export function plugins(project){access(()=>manager(data,project))}
+export function instructions(){return [localStorage.instructions,...enabled(data).map(p=>p.instructions)].filter(Boolean).join('\n')}
 import {el,btn,row,panel,field,toast,primary,sheet,close} from './ui.js'
 import {bases,models} from './providers.js'
 import {unlock,seal} from './vault.js'
 import {connect} from './tools.js'
 let data,refresh
 export const provider=()=>data?.providers.find(x=>x.id===localStorage.active)
-export const servers=()=>data?.servers||[]
+export const servers=()=>[...(data?.servers||[]),...enabled(data).flatMap(p=>p.servers)]
 const media=matchMedia('(prefers-color-scheme: dark)')
 function theme(){
   const v=localStorage.theme
@@ -32,6 +35,14 @@ export function access(next=settings){
 export function settings(){
   panel('Настройки')
   field('Оформление',localStorage.theme||'Системная',['Системная','Светлая','Тёмная']).onchange=e=>{localStorage.theme=e.target.value;theme()}
+  field('Мои инструкции',localStorage.instructions||'','textarea').onchange=e=>localStorage.instructions=e.target.value
+  field('Уведомления о задачах',localStorage.notify==='1','checkbox').onchange=async e=>{
+    const f=e.target
+    if(f.checked&&!window.CodexAndroid){
+      if(!window.Notification||await Notification.requestPermission()!=='granted'){f.checked=false;toast('Уведомления недоступны')}
+    }
+    localStorage.notify=Number(f.checked)
+  }
   field('Отправлять по Enter',localStorage.enter==='1','checkbox').onchange=e=>localStorage.enter=Number(e.target.checked)
   field('Разрешить агенту чтение и список файлов без запроса',localStorage.read==='1','checkbox').onchange=e=>localStorage.read=Number(e.target.checked)
   sheet.append(el('small','Запись, удаление, оболочка и вызовы MCP требуют подтверждения. Содержимое передаётся выбранному провайдеру.'))
@@ -44,7 +55,7 @@ export function settings(){
     }
     sheet.append(btn('Заблокировать хранилище',()=>location.reload(),'lock'))
   }
-  sheet.append(el('small','Codex Mobile · 0.1 · независимый клиент'))
+  sheet.append(el('small','Codex Mobile · 0.2 · независимый клиент'))
 }
 function json(s){
   const v=JSON.parse(s||'{}')
@@ -57,6 +68,10 @@ function profile(k,p={}){
   const name=field('Название',p.name)
   const kind=ai&&field('Протокол',p.kind||'Responses',Object.keys(bases))
   const url=field(ai?'Base URL с версией API':'URL MCP',p.base||p.url||(ai?bases.Responses:''),'url')
+  if(ai)sheet.append(btn('Локальная модель · Ollama',()=>{
+    url.value='http://127.0.0.1:11434/v1';kind.value='Chat';key.value=''
+    if(!name.value)name.value='Ollama'
+  },'host'))
   const key=ai&&field('API Key',p.key,'password')
   const headers=field('Дополнительные заголовки · JSON',p.headers||'{}','password')
   const read=()=>{
@@ -64,7 +79,7 @@ function profile(k,p={}){
     new URL(base)
     return {name:name.value.trim()||new URL(base).hostname,id:p.id||crypto.randomUUID(),headers:json(headers.value),...(ai?{base,key:key.value.trim(),kind:kind.value}:{url:base})}
   }
-  let list,model,effort,params,enabled
+  let list,model,effort,params,enabled,windowSize
   if(ai){
     list=field('Модели · по одной на строку',(p.list||[]).join('\n'),'textarea')
     model=field('Активная модель',p.model)
@@ -78,6 +93,7 @@ function profile(k,p={}){
       toast('Получено моделей — '+ids.length)
     },'down'))
     effort=field('Reasoning effort',p.effort,['','none','minimal','low','medium','high','xhigh','max'])
+    windowSize=field('Контекстное окно, токены · оценка',p.context||32000,'number')
     params=field('Параметры генерации · JSON',p.params||'{}','textarea')
   }else{
     enabled=field('Подключать в режиме агента',p.enabled,'checkbox')
@@ -91,7 +107,8 @@ function profile(k,p={}){
       if(ai){
         const ids=[...new Set([model.value,...list.value.split('\n')].map(x=>x.trim()).filter(Boolean))]
         if(!ids.length)return toast('Укажите модель')
-        Object.assign(item,{list:ids,model:ids[0],effort:effort.value,params:json(params.value)})
+        if(!Number.isInteger(+windowSize.value)||+windowSize.value<1024)return toast('Контекст от 1024 токенов')
+        Object.assign(item,{context:+windowSize.value,list:ids,model:ids[0],effort:effort.value,params:json(params.value)})
       }else item.enabled=enabled.checked
       next[k].push(item)
     }

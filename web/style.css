@@ -72,3 +72,30 @@ input[type=checkbox]{width:20px;vertical-align:middle;height:20px;margin-right:1
 #drawer .row>h3{margin:0 10px}
 #drawer .row>.item{padding-left:24px}
 @media(max-width:360px){body{padding-left:6px;padding-right:6px}nav button{padding:0 4px}#starters button{font-size:13px}}
+.screen{height:clamp(115px,54dvh,720px);background:#161616;padding:6px;border-radius:10px;margin-top:8px;overflow:hidden}
+.keys{display:flex;overflow:auto;gap:4px;padding-top:5px}
+.keys button{flex:none;padding:0 12px;background:var(--hover);font:13px monospace}
+.screen .xterm textarea{border:0;margin:0;padding:0}
+#sheet:has(.screen){max-width:980px;width:100%;padding:8px}
+#sheet:has(.screen) small{margin:0 6px}
+#sheet .item span{white-space:normal;overflow-wrap:anywhere}
+.trace{border-left:2px solid var(--line);padding-left:12px;margin:6px 3px}
+.trace>summary{padding:7px 0}
+.trace pre{white-space:pre-wrap;overflow-wrap:anywhere}
+.plan{font-size:14px;background:var(--soft);border:1px solid var(--line);padding:12px;border-radius:15px}
+#drawer .row>button{flex-shrink:0}
+#drawer .row>.grow{flex:1}
+#sheet:has(.screen) .xterm-viewport{overscroll-behavior:contain}
+.working{background:linear-gradient(100deg,var(--sub) 30%,var(--ink) 50%,var(--sub) 70%);background-size:230% 100%;background-clip:text;color:transparent;animation:shine 1.8s linear infinite}
+@keyframes shine{from{background-position:100%}to{background-position:0%}}
+#drawer h2{padding:0 10px;font-size:17px}
+#drawer input{background:var(--hover);border:none;margin:6px 0}
+#drawer .scroll button{font-size:14px}
+#drawer .row>.item{padding-left:28px}
+#drawer .scroll h3{font-weight:550}
+#composer{border-radius:22px}
+header #title span{font-size:14px;letter-spacing:-.25px}
+header svg{width:19px;height:19px}
+#home .hero{max-width:100%}
+#home .hero img{width:47px;height:47px;border-radius:14px}
+#sheet:has(.screen) .keys{overscroll-behavior-x:contain}

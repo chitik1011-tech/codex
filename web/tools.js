@@ -6,6 +6,7 @@ export async function toolsFor(project,mode,servers,signal){
   if(mode==='chat')return []
   const tools=[
     local('list','List directory, default project root',['path'],[]),
+    local('search','Search text in project files',['query']),
     local('read','Read UTF-8 file and hash',['path'])
   ]
   if(mode==='agent')tools.push(
@@ -13,27 +14,30 @@ export async function toolsFor(project,mode,servers,signal){
     local('delete','Delete one file',['path']),
     local('shell','Run a shell command at project root',['command'])
   )
-  for(const t of tools)t.run=args=>api({path:args.path,content:args.content,hash:t.name==='write'?args.hash??null:undefined,command:args.command,op:t.name,project},signal)
+  for(const t of tools)t.run=args=>api({path:args.path,query:args.query,content:args.content,hash:t.name==='write'?args.hash??null:t.name==='delete'?args.hash:undefined,command:args.command,op:t.name,project},signal)
   if(mode==='agent')for(const [i,s] of servers.entries()){
     if(!s.enabled)continue
-    const rpc=await connect(s,signal)
+    const rpc=await connect(s,signal,project)
     let cursor
     do{
       const data=await rpc('tools/list',{cursor})
       for(const t of data.tools)tools.push({
         name:'mcp_'+i+'_'+tools.length,description:s.name+' / '+t.name+' '+(t.description||''),
-        parameters:t.inputSchema,source:s.url+' · '+t.name,run:args=>rpc('tools/call',{name:t.name,arguments:args})
+        parameters:t.inputSchema,source:(s.url||s.command)+' · '+t.name,run:args=>rpc('tools/call',{name:t.name,arguments:args})
       })
       cursor=data.nextCursor
     }while(cursor)
   }
   return tools
 }
-export async function connect(s,signal){
+export async function connect(s,signal,project){
+  const session=s.command?await api({op:'stdioOpen',project,config:s},signal):null
+  if(session)signal?.addEventListener('abort',()=>api({op:'closeSession',id:session,project}).catch(()=>{}),{once:true})
   const headers={'Content-Type':'application/json',Accept:'application/json, text/event-stream',...JSON.parse(s.headers||'{}')}
   let next=0
   async function rpc(method,params,notify=false){
     const id=notify?undefined:++next
+    if(session)return api({op:'stdio',project,id:session,request:{jsonrpc:'2.0',method,params,id}},signal)
     const r=await relay(s.url,headers,{jsonrpc:'2.0',method,params,id},signal)
     if(r.headers.has('mcp-session-id'))headers['Mcp-Session-Id']=r.headers.get('mcp-session-id')
     if(notify)return

@@ -1,4 +1,5 @@
 const icons={
+ plugins:'M4 3h6v7H3V3zM14 3h7v7h-7zM3 14h7v7H3zM14 17h7m-3.5-3.5v7',
  panel:'M5 3.5h14q2 0 2 2v13q0 2-2 2H5q-2 0-2-2v-13q0-2 2-2M9 4v16',
  terminal:'M5 4h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V6q0-2 2-2M7 9l3 3-3 3m6 0h4',
  diff:'M4 3h16v18H4zM9 8h6m-3-3v6m-3 5h6',
